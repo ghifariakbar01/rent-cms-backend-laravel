@@ -19,8 +19,7 @@ class Room extends Model
         'is_occupied',
         'total_rent_payment',
         'total_repair_payment',
-        'lease_start',
-        'lease_end',
+        'lease_period',
         'repair_count',
         'date_last_repair',
         'days_until_lease_end',
@@ -28,23 +27,18 @@ class Room extends Model
 
     public function getDaysUntilLeaseEndAttribute()
     {
-        if ($this->tenants()->exists())
-            return (int) (
-                Carbon::now()->diffInDays(Carbon::parse($this->tenants()->latest()->first()->lease_end))
-            );
+        if ($this->tenants()->exists()) {
+            $tle = $this->tenants()->latest()->first()->lease_end;
+            return (int) (Carbon::now()->diffInDays(Carbon::parse($tle)));
+        }
     }
 
-    public function getLeaseStartAttribute()
+    public function getLeasePeriodAttribute()
     {
-        if ($this->tenants()->exists())
-            return $this->tenants()->latest()->first()->lease_start;
-
-    }
-
-    public function getLeaseEndAttribute()
-    {
-        if ($this->tenants()->exists())
-            return $this->tenants()->latest()->first()->lease_end;
+        if ($this->tenants()->exists()) {
+            $t = $this->tenants()->latest()->first();
+            return `$t->lease_start - $t->lease_end`;
+        }
     }
 
     public function getTenantsQtyAttribute()
@@ -59,8 +53,13 @@ class Room extends Model
 
     public function getTotalRentPaymentAttribute()
     {
-        return (integer) $this->payments()->sum('payment_amount') - $this->repairPayments();
-        ;
+        $rentPayments = (integer) $this->payments()->sum('payment_amount');
+        return $rentPayments - $this->repairPayments();
+    }
+
+    public function getTotalRepairPaymentAttribute()
+    {
+        return $this->repairPayments();
     }
 
     private function repairPayments()
@@ -72,22 +71,15 @@ class Room extends Model
             ->sum(fn($r) => $r->payments->payment_amount ?? 0);
     }
 
-    public function getTotalRepairPaymentAttribute()
-    {
-        return $this->repairPayments();
-    }
-
     public function getDateLastRepairAttribute()
     {
         return $this->repairRequests()->orderBy('id', 'desc')
             ->value('repair_done_date');
-        ;
     }
 
     public function getRepairCountAttribute()
     {
         return $this->repairRequests()->count();
-        ;
     }
 
     // Relationships
@@ -98,7 +90,7 @@ class Room extends Model
 
     public function payments()
     {
-        return $this->hasMany(Payment::class, 'room_id');
+        return $this->hasMany(Payment::class, 'room_id')->orderBy('id', 'desc');
     }
 
     public function property()

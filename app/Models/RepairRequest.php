@@ -13,11 +13,12 @@ use Illuminate\Database\Eloquent\Model;
      $table->foreignId('tenant_id')->constrained('tenants');
      $table->date('repair_start_date')->nullable();
      $table->date('repair_done_date')->nullable();
-    */
+*/
 
 class RepairRequest extends Model
 {
     protected $fillable = [
+        'parent_id',
         'repair_master_id',
         'room_id',
         'notes',
@@ -29,10 +30,11 @@ class RepairRequest extends Model
 
     protected $appends = [
         'repair_request_by',
+        'repair_master',
+        'repair_room_name',
     ];
 
     // Relationships
-
     public function repairMaster()
     {
         return $this->belongsTo(RepairMaster::class);
@@ -57,5 +59,16 @@ class RepairRequest extends Model
     {
         $tenant = Tenant::find($this->tenant_id);
         return $tenant?->name;
+    }
+
+    public function getRepairMasterAttribute()
+    {
+        return RepairMaster::find($this->repair_master_id);
+    }
+
+    public function getRepairRoomNameAttribute()
+    {
+        $room = Room::find($this->room_id);
+        return $room->room_name;
     }
 }

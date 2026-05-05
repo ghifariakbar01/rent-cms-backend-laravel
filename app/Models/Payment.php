@@ -12,10 +12,26 @@ class Payment extends Model
         'tenant_id',
         'room_id',
         'payment_amount',
+        'notes',
         'is_payment_complete',
         'payment_amount_left',
         'past_incomplete_payment_id',
     ];
+
+    protected $appends = [
+        'paid_by',
+        'payment_room_name',
+    ];
+
+    public function getPaidByAttribute()
+    {
+        return Tenant::find($this->tenant_id)->name;
+    }
+
+    public function getPaymentRoomNameAttribute()
+    {
+        return Room::find($this->room_id)->room_name;
+    }
 
     protected static function booted()
     {
@@ -79,6 +95,4 @@ class Payment extends Model
     {
         return $this->belongsTo(Room::class, 'room_id', 'id');
     }
-
-
 }

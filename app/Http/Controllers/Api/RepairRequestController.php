@@ -5,6 +5,7 @@ namespace App\Http\Controllers\Api;
 use App\Models\Payment;
 use App\Models\RepairMaster;
 use App\Models\RepairRequest;
+use App\Models\Room;
 use Illuminate\Http\Request;
 use Illuminate\Routing\Controller;
 
@@ -34,14 +35,36 @@ class RepairRequestController extends Controller
             'extra_payment_amount' => 'required|integer',
         ]);
 
-
         $p1 = RepairMaster::findOrFail($validated['repair_master_id']);
-        $price = $p1->value('price');
+        $price = $p1->price;
 
         $t = $price + $validated['extra_payment_amount'];
         $q = RepairRequest::create([
             ...$validated,
             'total_payment_amount' => $t
+        ]);
+        return response()->json([
+            "message" => 'Sukses',
+            "data" => $q
+        ]);
+    }
+
+    public function additional(Request $request)
+    {
+        $validated = $request->validate([
+            'parent_id' => 'required|integer',
+            'repair_master_id' => 'required|integer',
+            'notes' => 'required|string',
+            'extra_payment_amount' => 'required|integer',
+        ]);
+
+        $r = RepairRequest::findOrFail($validated['parent_id']);
+
+        $q = RepairRequest::create([
+            ...$validated,
+            'room_id' => $r->room_id,
+            'tenant_id' => $r->tenant_id,
+            'total_payment_amount' => $validated['extra_payment_amount'],
         ]);
 
         return response()->json([

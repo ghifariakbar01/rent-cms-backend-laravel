@@ -35,7 +35,7 @@ class Tenant extends Model
         // 'is_active',
         'due_payment',
         'days_until_lease_end',
-        'can_publish_new_rent',
+        // 'can_publish_new_rent',
         'payment_total_gross',
         'payment_total_nett',
         'payment_repair_total',
@@ -101,10 +101,5 @@ class Tenant extends Model
         $date1 = Carbon::now();
         $date2 = Carbon::parse($this->lease_end);
         return (int) ($date1->diffInDays($date2));
-    }
-
-    public function getCanPublishNewRentAttribute()
-    {
-        return $this->days_until_lease_end < 14;
     }
 }

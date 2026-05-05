@@ -32,4 +32,5 @@ Route::middleware('auth:sanctum')->group(function () {
     Route::post('/tenants/penalty', [TenantController::class, 'penalty']);
     Route::apiResource('repair_request', RepairRequestController::class);
     Route::post('/repair_request/payment', [RepairRequestController::class, 'processPayment']);
+    Route::post('/repair_request/additional', [RepairRequestController::class, 'additional']);
 });
